@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>يوتيوب</title>
+</head>
+<body>
+  <input id="u" type="url" placeholder="الصق رابط يوتيوب">
+  <button type="button" onclick="go()">تشغيل</button>
+  <div id="msg"></div>
+  <iframe id="f" width="100%" height="360" allowfullscreen
+    referrerpolicy="strict-origin-when-cross-origin"
+    allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+
+  <script>
+    function go() {
+      var raw = document.getElementById('u').value.trim();
+      var msg = document.getElementById('msg');
+      var f = document.getElementById('f');
+      var base = 'https://youtube-nocookie.com';
+      msg.textContent = '';
+
+      try {
+        var x = new URL(raw);
+        var list = x.searchParams.get('list');
+        var v = x.searchParams.get('v');
+        if (!v && x.hostname.indexOf('youtu.be') !== -1) {
+          v = x.pathname.replace(/^\/+/, '').split('/')[0];
+        }
+        if (!v && x.pathname.indexOf('/shorts/') === 0) {
+          v = x.pathname.split('/')[2];
+        }
+        if (!v && x.pathname.indexOf('/live/') === 0) {
+          v = x.pathname.split('/')[2];
+        }
+
+        if (list && !v) {
+          f.src = base + 'videoseries?list=' + encodeURIComponent(list) + '&rel=0';
+        } else if (v) {
+          f.src = base + encodeURIComponent(v) + '?rel=0' + (list ? '&list=' + encodeURIComponent(list) : '');
+        } else {
+          msg.textContent = 'الرابط غير صحيح.';
+        }
+      } catch (e) {
+        msg.textContent = 'اكتب رابط يوتيوب كامل.';
+      }
+    }
+  </script>
+</body>
+</html>
